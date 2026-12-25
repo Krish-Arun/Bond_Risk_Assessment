@@ -1,4 +1,5 @@
 from unittest.mock import patch
+
 from django.db import OperationalError
 from django.test import SimpleTestCase
 
@@ -9,7 +10,9 @@ class HealthTests(SimpleTestCase):
         url = "/api/v1/health/"
         response = self.client.get(url, HTTP_ORIGIN="http://localhost:5173")
         self.assertEqual(response.json()["status"], "ok")
-        self.assertEqual(response["Access-Control-Allow-Origin"], "http://localhost:5173")
+        self.assertEqual(
+            response["Access-Control-Allow-Origin"], "http://localhost:5173"
+        )
         db.cursor.side_effect = OperationalError("private")
         response = self.client.get(url, HTTP_ORIGIN="https://invalid.example")
         self.assertEqual(response.status_code, 503)
