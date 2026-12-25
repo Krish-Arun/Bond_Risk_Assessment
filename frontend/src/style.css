@@ -1,0 +1,48 @@
+@import "tailwindcss";
+:root,
+.dark {
+  --panel: white;
+  --line: #dce4e8;
+  --muted: #526578;
+  --accent: #08776e;
+  background: #f5f8fa;
+  color: #152c3d;
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+.dark {
+  --panel: #152734;
+  --line: #29404e;
+  --muted: #b0c3ce;
+  --accent: #5eead4;
+  background: #0c1923;
+  color: #eef6fa;
+  color-scheme: dark;
+}
+* {
+  border-color: var(--line);
+}
+.surface {
+  background: var(--panel);
+}
+.muted {
+  color: var(--muted);
+}
+.accent {
+  color: var(--accent);
+}
+.rail {
+  background: #102738;
+  color: #dce8ef;
+}
+.rail .active {
+  background: #164b51;
+  color: #99f6e4;
+}
+.hero {
+  background: #103840;
+  color: white;
+}
+:focus-visible {
+  outline: 3px solid #14b8a6;
+  outline-offset: 2px;
+}
