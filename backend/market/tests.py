@@ -146,3 +146,18 @@ class Catalog(APITestCase):
             400,
         )
         self.assertEqual(self.client.get("/api/v1/docs/").status_code, 200)
+
+    def test_snapshot_drilldowns(self):
+        base = "/api/v1/bonds/?as_of=2025-12-29"
+        self.assertEqual(self.client.get(base + "&matched=true").json()["count"], 157)
+        for key, count in (
+            self.client.get("/api/v1/dashboard/maturity-distribution/")
+            .json()["data"]
+            .items()
+        ):
+            self.assertEqual(
+                self.client.get(base + "&bucket=" + key.replace("+", "%2B")).json()[
+                    "count"
+                ],
+                count,
+            )

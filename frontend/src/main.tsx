@@ -14,7 +14,9 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import { create } from "zustand";
-import axios from "axios";
+import { api, GlobalSearch } from "./shared";
+import { Overview } from "./overview";
+import { Explorer, Detail } from "./bonds";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   LayoutDashboard,
@@ -29,7 +31,6 @@ import {
   PanelLeft,
   Menu,
   X,
-  ArrowUpRight,
   Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -74,10 +75,6 @@ const pages = [
     "Inspect data sources, quality and historical coverage.",
   ],
 ] as const;
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1/",
-  timeout: 5000,
-});
 const client = new QueryClient();
 const useLayout = create<{ compact: boolean; toggle: () => void }>((set) => ({
   compact: false,
@@ -114,7 +111,7 @@ function Sidebar({
       </nav>
       {!compact && (
         <div className="mt-auto px-3 text-xs text-slate-300">
-          Indian fixed income · Phase 1
+          Indian fixed income · Demo
         </div>
       )}
     </div>
@@ -130,8 +127,8 @@ function Drawer() {
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/40" />
-        <Dialog.Content className="rail fixed inset-y-0 left-0 w-64">
+        <Dialog.Overlay className="fixed z-40 inset-0 bg-black/40" />
+        <Dialog.Content className="rail z-50 fixed inset-y-0 left-0 w-64">
           <Dialog.Title className="sr-only">Navigation</Dialog.Title>
           <Dialog.Description className="sr-only">
             Select a dashboard section
@@ -174,48 +171,21 @@ function Status() {
     </div>
   );
 }
-function Overview() {
-  return (
-    <>
-      <section className="hero rounded-2xl p-7 sm:p-10">
-        <p className="uppercase text-xs tracking-widest text-teal-200">
-          Indian fixed income
-        </p>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-5">
-          Corporate bond analytics
-        </h1>
-        <p className="mt-3 text-sm text-slate-200">
-          Workspace preview · No market data loaded
-        </p>
-      </section>
-      <h2 className="text-lg font-semibold mt-9 mb-4">Planned modules</h2>
-      <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        {pages.slice(1).map(([path, label, Icon, description]) => (
-          <Link
-            key={path}
-            to={path}
-            className="surface rounded-xl p-6 border hover:border-teal-500"
-          >
-            <div className="flex justify-between">
-              <Icon className="accent" />
-              <ArrowUpRight size={17} />
-            </div>
-            <h3 className="mt-6 font-semibold">{label}</h3>
-            <p className="mt-2 text-sm muted">{description}</p>
-          </Link>
-        ))}
-      </div>
-    </>
-  );
-}
 function App() {
   const { compact, toggle } = useLayout();
   const [dark, setDark] = useState(() => localStorage.theme === "dark");
   const { pathname } = useLocation();
-  const title = pages.find(([path]) => path === pathname)?.[1];
+  const title = pathname.startsWith("/bonds/")
+    ? "Bond details"
+    : pages.find(([path]) => path === pathname)?.[1];
   return (
     <div className={"flex min-h-screen " + (dark ? "dark" : "")}>
-      <aside className={"rail hidden md:block " + (compact ? "w-20" : "w-60")}>
+      <aside
+        className={
+          "rail sticky top-0 h-screen hidden md:block " +
+          (compact ? "w-20" : "w-60")
+        }
+      >
         <Sidebar compact={compact} />
       </aside>
       <div className="flex-1 min-w-0">
@@ -230,7 +200,8 @@ function App() {
           </Button>
           <span className="hidden sm:inline muted text-sm">Workspace /</span>
           <strong className="text-sm">{title ?? "Page unavailable"}</strong>
-          <div className="ml-auto">
+          <GlobalSearch />
+          <div className="ml-auto hidden lg:block">
             <Status />
           </div>
           <Button
@@ -243,8 +214,10 @@ function App() {
             {dark ? <Sun size={19} /> : <Moon size={19} />}
           </Button>
         </header>
-        <main className="p-5 lg:p-9 max-w-7xl mx-auto">
+        <main className="p-4 lg:p-7 max-w-7xl mx-auto">
           <Routes>
+            <Route path="/bonds" element={<Explorer />} />
+            <Route path="/bonds/:isin" element={<Detail key={pathname} />} />
             <Route path="/" element={<Overview />} />
             <Route
               path="*"

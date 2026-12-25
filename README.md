@@ -1,6 +1,6 @@
 # Bond Atlas | Indian corporate bond analytics
 
-Phase 1 provides a responsive navigation shell, persistent theme and a live Django/PostgreSQL connection indicator. Financial modules are previews. Phase 2 adds accounts, the demo market catalog, overview APIs and protected ingestion. The frontend still uses the Phase 1 shell. No live data or trained models are connected.
+Phase 1 provides a responsive navigation shell, persistent theme and a live Django/PostgreSQL connection indicator. Financial modules are previews. Phase 2 adds accounts, the demo market catalog, overview APIs and protected ingestion. Phase 3 connects the overview, explorer and bond details to those APIs. No live data or trained models are connected.
 
 ## Windows development
 
@@ -73,3 +73,7 @@ Staff only. Register a distinct imported source in Django shell with `from marke
 ```
 
 Bond records require isin, issuer, sector, name, coupon, maturity and face_value. issue_date is optional. Trades require an existing imported or verified isin, date, external_id and ytm. price and volume are optional. G-Sec records may include price. Use up to 1,000 records per atomic batch. Reusing an accepted batch ID for the same source and kind is rejected. Trade IDs must be unique within a source. GET ingestion/status/ lists accepted batches and record-level validation failures. Imported records stay outside the public demo catalog.
+
+## Phase 3 dashboard
+
+Open / for the four market indicators and interactive charts. Select a rating or maturity bar to inspect its constituents. The explorer at /bonds preserves filters in the URL. Snapshot requests accept as_of and optional start, matched=true and bucket (years to maturity). Detail pages show the latest observation. Change the performance metric and dates to review historical trades. Credit bands illustrate a rating grouping only. Liquidity scoring, prediction and explanation outputs remain future work. Run the browser tests after seeding the demo database.

@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.db.models import OuterRef, Q, Subquery
@@ -109,7 +110,47 @@ class BondFilter(filters.FilterSet):
         fields = {"isin": ["exact"], "maturity": ["exact", "gte", "lte"]}
 
 
+class Snapshot(s.Serializer):
+    as_of = s.DateField(required=False)
+    start = s.DateField(required=False)
+    bucket = s.ChoiceField(choices=["0-1", "1-3", "3-5", "5-10", "10+"], required=False)
+    matched = s.BooleanField(default=False)
+
+
 class Bonds(ReadOnlyModelViewSet):
+    def get_queryset(self):
+        if self.action not in ("list", "search"):
+            return super().get_queryset()
+        params = Snapshot(data=self.request.query_params)
+        params.is_valid(raise_exception=True)
+        values = params.validated_data
+        day = values.get("as_of")
+        if not day:
+            return super().get_queryset()
+        rows = catalog(day).filter(
+            maturity__gt=day,
+            latest_date__gte=values.get("start", day - timedelta(days=365)),
+        )
+        if key := values.get("bucket"):
+            low, high = {
+                "0-1": (0, 1),
+                "1-3": (1, 3),
+                "3-5": (3, 5),
+                "5-10": (5, 10),
+                "10+": (10, None),
+            }[key]
+            rows = rows.filter(maturity__gt=day + timedelta(days=int(low * 365.25)))
+            if high:
+                rows = rows.filter(
+                    maturity__lte=day + timedelta(days=int(high * 365.25))
+                )
+        if values["matched"]:
+            serializer = Security(context={})
+            rows = rows.filter(
+                pk__in=[b.pk for b in rows if serializer.get_spread_bps(b) is not None]
+            )
+        return rows
+
     permission_classes = [AllowAny]
     serializer_class = Security
     lookup_field = "isin"
@@ -126,6 +167,10 @@ class Bonds(ReadOnlyModelViewSet):
         "latest_yield",
         "issuer__name",
     ]
+
+    @extend_schema(parameters=[Snapshot])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
 
     @action(detail=False)
     def search(self, request):

@@ -46,3 +46,128 @@
   outline: 3px solid #14b8a6;
   outline-offset: 2px;
 }
+main {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+main h1 {
+  font-size: clamp(21px, 2.2vw, 29px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+main h2 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+main small,
+main label,
+main th {
+  font-size: 12px;
+  color: var(--muted);
+}
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.card {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 13px;
+  padding: 18px;
+  min-width: 0;
+  box-shadow: 0 2px 4px #10273804;
+}
+.metric:hover {
+  border-color: var(--accent);
+}
+.metric strong {
+  display: block;
+  font-size: clamp(19px, 2.1vw, 30px);
+  letter-spacing: -0.035em;
+  margin: 7px 0;
+}
+.metric small {
+  display: block;
+  margin-top: 5px;
+}
+main input,
+main select,
+main button {
+  display: block;
+  background: var(--panel);
+  color: var(--ink, #182e46);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px;
+  font-size: 13px;
+  height: 38px;
+  margin-top: 3px;
+  max-width: 100%;
+}
+.dark {
+  --ink: #eef6fa;
+}
+main button,
+main select {
+  cursor: pointer;
+}
+main button.primary {
+  background: #08776e;
+  color: white;
+  padding-inline: 18px;
+}
+main button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+main button:hover {
+  border-color: var(--accent);
+}
+table {
+  width: 100%;
+  white-space: nowrap;
+  margin-block: 12px;
+  font-size: 13px;
+}
+td,
+th {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+main th button {
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: inherit;
+  padding: 0;
+  margin: 0;
+  height: auto;
+}
+tbody tr:hover,
+th,
+.badge {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.badge {
+  padding: 4px 9px;
+  border-radius: 6px;
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .card {
+    padding: 12px;
+  }
+  .metric {
+    font-size: 12px;
+  }
+  main label {
+    max-width: 100%;
+  }
+}
